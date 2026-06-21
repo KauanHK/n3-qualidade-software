@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 
+import aiosqlite
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -97,9 +98,8 @@ async def revenue_report(
     if query_params.end < query_params.start:
         raise HTTPException(status_code=422, detail="end deve ser >= start")
 
-    conn = sqlite3.connect(DB_PATH)  # abre conexão bloqueante no event loop
-    try:
-        cursor = conn.execute(
+    async with aiosqlite.connect(DB_PATH) as conn:  # conexão não bloqueia o event loop
+        async with conn.execute(
             """
             SELECT service_name,
                    COUNT(*)         AS qty,
@@ -116,10 +116,8 @@ async def revenue_report(
                 query_params.start.isoformat(),
                 f"{query_params.end.isoformat()}T23:59:59",
             ),
-        )
-        rows = cursor.fetchall()  # fetch ainda bloqueando o loop
-    finally:
-        conn.close()
+        ) as cursor:
+            rows = await cursor.fetchall()  # await libera o loop durante o fetch
 
     by_service = [
         ServiceRevenue(
