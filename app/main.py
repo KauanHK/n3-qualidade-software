@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel
 
 DB_PATH = Path("appointments.db")
 
@@ -86,14 +86,6 @@ class RevenueReport(BaseModel):
 class QueryParams(BaseModel):
     start: date
     end: date
-
-    @model_validator(mode="before")
-    def validate_dates(cls, values):
-        start = values.get("start")
-        end = values.get("end")
-        if start and end and end < start:
-            raise ValueError("end deve ser >= start")
-        return values
 
 
 @app.get("/establishments/{establishment_id}/reports/revenue")
