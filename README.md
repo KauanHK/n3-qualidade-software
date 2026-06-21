@@ -65,17 +65,6 @@ async with _db_semaphore:   # no máximo N conexões ao mesmo tempo
 
 ---
 
-## Testes de carga (k6)
-
-Os testes ficam em `k6/` e cobrem quatro cenários diferentes:
-
-| Arquivo | Cenário | VUs máximos | Duração total |
-|---|---|---|---|
-| `smoke.js` | Fumaça — valida que a API responde corretamente | 1 | 30s |
-| `load.js` | Carga normal de produção | 500 | ~1min |
-| `stress.js` | Degradação progressiva acima do limite | 200 | 5min |
-| `spike.js` | Pico súbito de tráfego | 300 | ~1min30s |
-
 ### Pré-requisitos
 
 - Python 3.14+
@@ -108,17 +97,8 @@ uv run uvicorn app.v2:app --port 8000
 Com a API rodando em outro terminal:
 
 ```bash
-# Teste de fumaça (verificação básica)
-k6 run k6/smoke.js
-
 # Teste de carga (cenário de produção)
 k6 run k6/load.js
-
-# Teste de stress (degradação progressiva)
-k6 run k6/stress.js
-
-# Teste de pico (spike súbito)
-k6 run k6/spike.js
 ```
 
 Para apontar para uma URL diferente:
@@ -130,10 +110,7 @@ BASE_URL=http://localhost:8001 k6 run k6/load.js
 
 Cada teste define critérios de aprovação/reprovação automáticos:
 
-- **smoke:** zero erros, p95 < 3s
 - **load:** erros < 1%, p95 < 2s, p99 < 4s
-- **stress:** erros < 5%, p95 < 8s
-- **spike:** erros < 10%, p95 < 10s
 
 ---
 
@@ -148,9 +125,6 @@ n3/
 │   └── seed.py      # geração do banco de dados
 ├── k6/
 │   ├── helpers.js   # funções utilitárias compartilhadas
-│   ├── smoke.js     # teste de fumaça
 │   ├── load.js      # teste de carga
-│   ├── stress.js    # teste de stress
-│   └── spike.js     # teste de pico
 └── pyproject.toml
 ```
